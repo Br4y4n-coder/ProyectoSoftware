@@ -1,5 +1,14 @@
 export type TicketPriority = "baja" | "media" | "alta" | "critica";
-export type TicketStatus = "abierto" | "en_proceso" | "cerrado" | "vencido";
+// Mismos estados que valida el back-end en CambiarEstadoRequest
+export type TicketStatus =
+  | "abierto"
+  | "asignado"
+  | "en_proceso"
+  | "resuelto"
+  | "cerrado"
+  | "vencido"
+  | "cancelado"
+  | "reabierto";
 export type SlaLevel = "normal" | "critico" | "vencido";
 export type UserRole = "administrador" | "agente" | "usuario";
 export type UserStatus = "activo" | "pendiente" | "sin_acceso" | "inactivo";
