@@ -1,11 +1,25 @@
-import React, { useState, useEffect } from "react";
+import React, { useReducer, useEffect } from "react";
 import { Link } from "react-router";
 import { ticketsService } from "../services";
 
+// Carga, éxito y error cambian juntos, por eso van en un solo reducer
+function cargaReducer(estado, accion) {
+  switch (accion.type) {
+    case "exito":
+      return { tickets: accion.tickets, isLoading: false, errorMsg: "" };
+    case "error":
+      return { ...estado, isLoading: false, errorMsg: accion.mensaje };
+    default:
+      return estado;
+  }
+}
+
 export default function MisTickets() {
-  const [tickets, setTickets] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [{ tickets, isLoading, errorMsg }, dispatch] = useReducer(cargaReducer, {
+    tickets: [],
+    isLoading: true,
+    errorMsg: "",
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -17,16 +31,16 @@ export default function MisTickets() {
           sort: "fechaCreacion,desc",
         });
         if (cancelled) return;
-        setTickets(data?.data?.content || []);
+        dispatch({ type: "exito", tickets: data?.data?.content || [] });
       } catch (err) {
         if (cancelled) return;
-        setErrorMsg(
-          err?.response?.data?.message ||
+        dispatch({
+          type: "error",
+          mensaje:
+            err?.response?.data?.message ||
             err?.message ||
-            "No fue posible cargar tus tickets"
-        );
-      } finally {
-        if (!cancelled) setIsLoading(false);
+            "No fue posible cargar tus tickets",
+        });
       }
     })();
     return () => {
